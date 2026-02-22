@@ -1,14 +1,11 @@
-import { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { useLocalSearchParams, router } from 'expo-router';
+import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useGame } from '../src/hooks/useGame';
-import { Board, ResultModal, Button } from '../src/components';
-import { colors, spacing, fontSize, fonts } from '../src/constants/theme';
+import { useGameContext } from '../../src/context/GameContext';
+import { Board, ResultModal, Button } from '../../src/components';
+import { colors, spacing, fontSize, fonts } from '../../src/constants/theme';
 
 export default function GameScreen() {
-  const { humanGoesFirst } = useLocalSearchParams<{ humanGoesFirst: string; }>();
-
   const {
     board,
     humanPlayer,
@@ -17,11 +14,7 @@ export default function GameScreen() {
     isHumanTurn,
     makeMove,
     resetGame,
-  } = useGame(humanGoesFirst === 'true');
-
-  useEffect(() => {
-    resetGame(humanGoesFirst === 'true');
-  }, [humanGoesFirst, resetGame]);
+  } = useGameContext();
 
   const handlePlayAgain = (goFirst: boolean) => {
     resetGame(goFirst);
