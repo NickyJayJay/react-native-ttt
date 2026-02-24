@@ -9,6 +9,7 @@ import Animated, {
   withRepeat,
 } from 'react-native-reanimated';
 import { Button } from '../Button/Button';
+import { Confetti } from '../Confetti/Confetti';
 import { colors, spacing, fontSize, borderRadius, fonts, springConfigs } from '../../constants/theme';
 import type { GameResult } from '../../types/game';
 
@@ -109,6 +110,7 @@ export function ResultModal({ visible, result, onPlayAgain }: ResultModalProps) 
     <Modal visible={visible} transparent animationType="none">
       <View style={styles.modalContainer}>
         <Animated.View style={[styles.overlay, animatedOverlayStyle]} />
+        {result === 'win' && <Confetti />}
         <Animated.View style={[styles.content, animatedContainerStyle]}>
           <Text style={[styles.message, { color: getMessageColor(result) }]}>
             {getMessage(result)}

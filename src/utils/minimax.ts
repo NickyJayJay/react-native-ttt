@@ -1,4 +1,4 @@
-import { Board, Player } from '../types/game';
+import { Board, Difficulty, Player } from '../types/game';
 import { checkWinner, isBoardFull, getEmptyCells } from './gameLogic';
 
 interface MinimaxResult {
@@ -104,4 +104,39 @@ function minimax(
 export function getBestMove(board: Board, computerPlayer: Player, humanPlayer: Player): number {
   const result = minimax(board, 0, true, computerPlayer, humanPlayer);
   return result.index;
+}
+
+/**
+ * Select a computer move based on the chosen difficulty level.
+ *
+ * Easy       — always picks a random empty cell.
+ * Normal     — picks a random cell 40% of the time, minimax 60% of the time.
+ * Unbeatable — always uses minimax (same as getBestMove).
+ *
+ * @param board - Current board state
+ * @param computerPlayer - The computer's symbol ('X' or 'O')
+ * @param humanPlayer - The human's symbol ('X' or 'O')
+ * @param difficulty - The selected difficulty level
+ * @returns The index of the chosen move (0-8)
+ */
+export function getComputerMove(
+  board: Board,
+  computerPlayer: Player,
+  humanPlayer: Player,
+  difficulty: Difficulty
+): number {
+  const emptyCells = getEmptyCells(board);
+  const randomMove = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+
+  switch (difficulty) {
+    case 'easy':
+      return randomMove;
+    case 'normal':
+      return Math.random() < 0.4
+        ? randomMove
+        : getBestMove(board, computerPlayer, humanPlayer);
+    case 'unbeatable':
+    default:
+      return getBestMove(board, computerPlayer, humanPlayer);
+  }
 }

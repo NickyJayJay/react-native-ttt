@@ -11,15 +11,16 @@ import { render, screen, fireEvent, act, waitFor } from '@testing-library/react-
 import { useGame } from '../src/hooks/useGame';
 import { Board, ResultModal } from '../src/components';
 import { getBestMove } from '../src/utils/minimax';
-import type { Board as BoardType, Player } from '../src/types/game';
+import type { Board as BoardType, Difficulty, Player } from '../src/types/game';
 
 const COMPUTER_MOVE_DELAY = 500;
 
 interface TestGameProps {
   humanGoesFirst: boolean;
+  difficulty?: Difficulty;
 }
 
-function TestGame({ humanGoesFirst }: TestGameProps) {
+function TestGame({ humanGoesFirst, difficulty = 'unbeatable' }: TestGameProps) {
   const {
     board,
     humanPlayer,
@@ -28,7 +29,7 @@ function TestGame({ humanGoesFirst }: TestGameProps) {
     isHumanTurn,
     makeMove,
     resetGame,
-  } = useGame(humanGoesFirst);
+  } = useGame(humanGoesFirst, difficulty);
 
   const getStatusText = () => {
     if (isGameOver) return 'Game Over';
@@ -283,6 +284,35 @@ describe('Game Integration', () => {
       // Should never see win or lose when both play optimally
       expect(screen.queryByText('You Won!')).toBeNull();
       expect(screen.queryByText('You Lost!')).toBeNull();
+    });
+  });
+
+  describe('complete game - human wins', () => {
+    it('should show win modal when human wins against easy AI', async () => {
+      // With easy difficulty, the AI picks a random empty cell.
+      // Mocking Math.random to 0 makes it always pick the first available cell.
+      // Human (X) plays the left column: indices 0, 3, 6 (UI cells 1, 4, 7).
+      //
+      // Board trace:
+      //   X plays 0 → AI picks emptyCells[0]=1 → board: [X,O,_,_,_,_,_,_,_]
+      //   X plays 3 → AI picks emptyCells[0]=2 → board: [X,O,O,X,_,_,_,_,_]
+      //   X plays 6 → [X,O,O,X,_,_,X,_,_] → left column wins!
+      jest.spyOn(Math, 'random').mockReturnValue(0);
+
+      render(<TestGame humanGoesFirst={true} difficulty="easy" />);
+
+      fireEvent.press(screen.getByLabelText('Cell 1, empty'));
+      await act(async () => { jest.advanceTimersByTime(COMPUTER_MOVE_DELAY); });
+
+      fireEvent.press(screen.getByLabelText('Cell 4, empty'));
+      await act(async () => { jest.advanceTimersByTime(COMPUTER_MOVE_DELAY); });
+
+      fireEvent.press(screen.getByLabelText('Cell 7, empty'));
+
+      expect(screen.getByTestId('status')).toHaveTextContent('Game Over');
+      expect(screen.getByText('You Won!')).toBeTruthy();
+
+      jest.restoreAllMocks();
     });
   });
 

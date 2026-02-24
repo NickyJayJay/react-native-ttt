@@ -1,12 +1,12 @@
 import { useReducer, useCallback, useEffect } from 'react';
-import { getBestMove } from '../utils/minimax';
+import { getComputerMove } from '../utils/minimax';
 import {
   checkWinner,
   isBoardFull,
   createEmptyBoard,
   isValidMove,
 } from '../utils/gameLogic';
-import type { GameState, GameAction, Player, GameResult, Board } from '../types/game';
+import type { GameState, GameAction, Player, GameResult, Board, Difficulty } from '../types/game';
 
 const COMPUTER_MOVE_DELAY = 500;
 
@@ -78,7 +78,7 @@ export interface UseGameReturn {
   resetGame: (humanGoesFirst: boolean) => void;
 }
 
-export function useGame(initialHumanGoesFirst: boolean = true): UseGameReturn {
+export function useGame(initialHumanGoesFirst: boolean = true, difficulty: Difficulty = 'unbeatable'): UseGameReturn {
   const [state, dispatch] = useReducer(
     gameReducer,
     initialHumanGoesFirst,
@@ -97,8 +97,8 @@ export function useGame(initialHumanGoesFirst: boolean = true): UseGameReturn {
   );
 
   const resetGame = useCallback((humanGoesFirst: boolean) => {
-    dispatch({ type: 'RESET_GAME', humanGoesFirst });
-  }, []);
+    dispatch({ type: 'RESET_GAME', humanGoesFirst, difficulty });
+  }, [difficulty]);
 
   // Computer move effect
   useEffect(() => {
@@ -107,12 +107,13 @@ export function useGame(initialHumanGoesFirst: boolean = true): UseGameReturn {
       !state.isGameOver
     ) {
       const timeoutId = setTimeout(() => {
-        const bestMove = getBestMove(
+        const move = getComputerMove(
           state.board,
           state.computerPlayer,
-          state.humanPlayer
+          state.humanPlayer,
+          difficulty
         );
-        dispatch({ type: 'MAKE_MOVE', index: bestMove });
+        dispatch({ type: 'MAKE_MOVE', index: move });
       }, COMPUTER_MOVE_DELAY);
 
       return () => clearTimeout(timeoutId);
@@ -123,6 +124,7 @@ export function useGame(initialHumanGoesFirst: boolean = true): UseGameReturn {
     state.isGameOver,
     state.board,
     state.humanPlayer,
+    difficulty,
   ]);
 
   const isHumanTurn = state.currentPlayer === state.humanPlayer && !state.isGameOver;
