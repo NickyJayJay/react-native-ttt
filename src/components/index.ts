@@ -4,3 +4,4 @@ export { Button } from './Button/Button';
 export { ResultModal } from './ResultModal/ResultModal';
 export { ChalkSymbol } from './ChalkSymbol/ChalkSymbol';
 export { TicTacToeChalk } from './TicTacToeChalk/TicTacToeChalk';
+export { Confetti } from './Confetti/Confetti';
