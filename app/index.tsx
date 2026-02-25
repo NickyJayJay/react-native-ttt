@@ -11,6 +11,7 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, TicTacToeChalk } from '../src/components';
 import { colors, spacing, fontSize, fonts } from '../src/constants/theme';
+import { useScale } from '../src/hooks/useScale';
 import type { Difficulty } from '../src/types/game';
 
 const DIFFICULTIES: { value: Difficulty; }[] = [
@@ -23,34 +24,52 @@ interface DifficultyOptionProps {
   value: Difficulty;
   isSelected: boolean;
   onPress: () => void;
+  scale: number;
 }
 
-function DifficultyOption({ value, isSelected, onPress }: DifficultyOptionProps) {
-  const scale = useSharedValue(1);
+function DifficultyOption({ value, isSelected, onPress, scale: layoutScale }: DifficultyOptionProps) {
+  const animScale = useSharedValue(1);
 
   const animatedLabelStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
+    transform: [{ scale: animScale.value }],
   }));
 
   const handlePress = () => {
-    scale.value = withSequence(
+    animScale.value = withSequence(
       withTiming(1.15, { duration: 250, easing: Easing.out(Easing.ease) }),
       withTiming(1, { duration: 250, easing: Easing.in(Easing.ease) })
     );
     onPress();
   };
 
+  const circleSize = Math.round(22 * layoutScale);
+  const dotSize = Math.round(10 * layoutScale);
+
   return (
     <Pressable
-      style={styles.radioRow}
+      style={[styles.radioRow, { gap: Math.round(spacing.sm * layoutScale) }]}
       onPress={handlePress}
       accessibilityRole="radio"
       accessibilityState={{ checked: isSelected }}
     >
-      <View style={[styles.radioCircle, isSelected && styles.radioCircleSelected]}>
-        {isSelected && <View style={styles.radioDot} />}
+      <View style={[
+        styles.radioCircle,
+        isSelected && styles.radioCircleSelected,
+        { width: circleSize, height: circleSize, borderRadius: circleSize / 2 },
+      ]}>
+        {isSelected && (
+          <View style={[
+            styles.radioDot,
+            { width: dotSize, height: dotSize, borderRadius: dotSize / 2 },
+          ]} />
+        )}
       </View>
-      <Animated.Text style={[styles.radioLabel, isSelected && styles.radioLabelSelected, animatedLabelStyle]}>
+      <Animated.Text style={[
+        styles.radioLabel,
+        isSelected && styles.radioLabelSelected,
+        { fontSize: Math.round(fontSize.md * layoutScale) },
+        animatedLabelStyle,
+      ]}>
         {value}
       </Animated.Text>
     </Pressable>
@@ -58,6 +77,7 @@ function DifficultyOption({ value, isSelected, onPress }: DifficultyOptionProps)
 }
 
 export default function HomeScreen() {
+  const layoutScale = useScale();
   const [difficulty, setDifficulty] = useState<Difficulty>('normal');
 
   const startGame = (humanGoesFirst: boolean) => {
@@ -69,33 +89,38 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <View style={styles.header}>
-          <TicTacToeChalk />
-          <Text style={styles.title}>Tic Tac Toe</Text>
+      <View style={[styles.content, { padding: Math.round(spacing.lg * layoutScale) }]}>
+        <View style={[styles.header, { marginBottom: Math.round(spacing.xl * layoutScale) }]}>
+          <TicTacToeChalk size={Math.round(175 * layoutScale)} />
+          <Text style={[styles.title, { fontSize: Math.round((fontSize.xxl + 16) * layoutScale), marginBottom: Math.round(spacing.sm * layoutScale) }]}>
+            Tic Tac Toe
+          </Text>
         </View>
 
-        <View style={styles.difficultyContainer}>
-          <Text style={styles.difficultyLabel}>Difficulty</Text>
-          <View style={styles.radioGroup}>
+        <View style={[styles.difficultyContainer, { marginBottom: Math.round(spacing.xxl * layoutScale) }]}>
+          <Text style={[styles.difficultyLabel, { fontSize: Math.round(fontSize.lg * layoutScale), marginBottom: Math.round(spacing.sm * layoutScale) }]}>
+            Difficulty
+          </Text>
+          <View style={[styles.radioGroup, { gap: Math.round(spacing.lg * layoutScale) }]}>
             {DIFFICULTIES.map(({ value }) => (
               <DifficultyOption
                 key={value}
                 value={value}
                 isSelected={difficulty === value}
                 onPress={() => setDifficulty(value)}
+                scale={layoutScale}
               />
             ))}
           </View>
         </View>
 
-        <View style={styles.buttonContainer}>
+        <View style={[styles.buttonContainer, { maxWidth: Math.round(300 * layoutScale) }]}>
           <Button
             title="I'll Go First (X)"
             onPress={() => startGame(true)}
             variant="primary"
           />
-          <View style={styles.buttonSpacer} />
+          <View style={{ height: Math.round(spacing.md * layoutScale) }} />
           <Button
             title="Computer Goes First"
             onPress={() => startGame(false)}
@@ -116,42 +141,30 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: spacing.lg,
   },
   header: {
     alignItems: 'center',
-    marginBottom: spacing.xl,
   },
   title: {
-    fontSize: fontSize.xxl + 16,
     fontFamily: fonts.chalk,
     color: colors.chalkWhite,
-    marginBottom: spacing.sm,
   },
   difficultyContainer: {
     alignItems: 'center',
-    marginBottom: spacing.xxl,
   },
   difficultyLabel: {
-    fontSize: fontSize.lg,
     fontFamily: fonts.chalk,
     color: colors.textLight,
-    marginBottom: spacing.sm,
     letterSpacing: 1,
   },
   radioGroup: {
     flexDirection: 'row',
-    gap: spacing.lg,
   },
   radioRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
   },
   radioCircle: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
     borderWidth: 2,
     borderColor: colors.textLight,
     alignItems: 'center',
@@ -161,13 +174,9 @@ const styles = StyleSheet.create({
     borderColor: colors.chalkWhite,
   },
   radioDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
     backgroundColor: colors.chalkWhite,
   },
   radioLabel: {
-    fontSize: fontSize.md,
     fontFamily: fonts.chalk,
     color: colors.textLight,
     textTransform: 'capitalize',
@@ -177,10 +186,6 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     width: '100%',
-    maxWidth: 300,
     alignItems: 'center',
-  },
-  buttonSpacer: {
-    height: spacing.md,
   },
 });

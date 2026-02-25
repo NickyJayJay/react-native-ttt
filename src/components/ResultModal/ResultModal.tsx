@@ -11,6 +11,7 @@ import Animated, {
 import { Button } from '../Button/Button';
 import { Confetti } from '../Confetti/Confetti';
 import { colors, spacing, fontSize, borderRadius, fonts, springConfigs } from '../../constants/theme';
+import { useScale } from '../../hooks/useScale';
 import type { GameResult } from '../../types/game';
 
 interface ResultModalProps {
@@ -46,6 +47,7 @@ function getMessageColor(result: GameResult): string {
 }
 
 export function ResultModal({ visible, result, onPlayAgain }: ResultModalProps) {
+  const layoutScale = useScale();
   const scale = useSharedValue(0.5);
   const opacity = useSharedValue(0);
   const translateX = useSharedValue(0);
@@ -106,23 +108,38 @@ export function ResultModal({ visible, result, onPlayAgain }: ResultModalProps) 
     opacity: opacity.value * 0.6,
   }));
 
+  const dynamicContent = {
+    minWidth: Math.round(280 * layoutScale),
+    padding: Math.round(spacing.xl * layoutScale),
+  };
+
+  const dynamicMessage = {
+    fontSize: Math.round((fontSize.xxl + 4) * layoutScale),
+    marginBottom: Math.round(spacing.sm * layoutScale),
+  };
+
+  const dynamicSubtitle = {
+    fontSize: Math.round(fontSize.lg * layoutScale),
+    marginBottom: Math.round(spacing.lg * layoutScale),
+  };
+
   return (
     <Modal visible={visible} transparent animationType="none">
       <View style={styles.modalContainer}>
         <Animated.View style={[styles.overlay, animatedOverlayStyle]} />
         {result === 'win' && <Confetti />}
-        <Animated.View style={[styles.content, animatedContainerStyle]}>
-          <Text style={[styles.message, { color: getMessageColor(result) }]}>
+        <Animated.View style={[styles.content, dynamicContent, animatedContainerStyle]}>
+          <Text style={[styles.message, dynamicMessage, { color: getMessageColor(result) }]}>
             {getMessage(result)}
           </Text>
-          <Text style={styles.subtitle}>Play again?</Text>
+          <Text style={[styles.subtitle, dynamicSubtitle]}>Play again?</Text>
           <View style={styles.buttons}>
             <Button
               title="Go First"
               onPress={() => onPlayAgain(true)}
               variant="primary"
             />
-            <View style={styles.buttonSpacer} />
+            <View style={[styles.buttonSpacer, { height: Math.round(spacing.sm * layoutScale) }]} />
             <Button
               title="Go Second"
               onPress={() => onPlayAgain(false)}
@@ -150,25 +167,17 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.xl,
     borderWidth: 3,
     borderColor: colors.chalkWhite,
-    padding: spacing.xl,
     alignItems: 'center',
-    minWidth: 280,
   },
   message: {
-    fontSize: fontSize.xxl + 4,
     fontFamily: fonts.chalk,
-    marginBottom: spacing.sm,
   },
   subtitle: {
-    fontSize: fontSize.lg,
     fontFamily: fonts.chalk,
     color: colors.textLight,
-    marginBottom: spacing.lg,
   },
   buttons: {
     width: '100%',
   },
-  buttonSpacer: {
-    height: spacing.sm,
-  },
+  buttonSpacer: {},
 });

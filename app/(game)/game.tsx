@@ -4,8 +4,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useGameContext } from '../../src/context/GameContext';
 import { Board, ResultModal, Button } from '../../src/components';
 import { colors, spacing, fontSize, fonts } from '../../src/constants/theme';
+import { useScale } from '../../src/hooks/useScale';
 
 export default function GameScreen() {
+  const layoutScale = useScale();
   const {
     board,
     humanPlayer,
@@ -36,15 +38,19 @@ export default function GameScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <View style={styles.header}>
-          <Text style={styles.title}>Tic Tac Toe</Text>
-          <Text style={styles.status}>{getStatusText()}</Text>
-          <View style={styles.playerInfo}>
-            <Text style={styles.playerText}>
+      <View style={[styles.content, { padding: Math.round(spacing.lg * layoutScale) }]}>
+        <View style={[styles.header, { marginBottom: Math.round(spacing.xl * layoutScale) }]}>
+          <Text style={[styles.title, { fontSize: Math.round((fontSize.xxl + 16) * layoutScale), marginBottom: Math.round(spacing.xs * layoutScale) }]}>
+            Tic Tac Toe
+          </Text>
+          <Text style={[styles.status, { fontSize: Math.round(fontSize.xl * layoutScale), marginBottom: Math.round(spacing.sm * layoutScale) }]}>
+            {getStatusText()}
+          </Text>
+          <View style={[styles.playerInfo, { gap: Math.round(spacing.lg * layoutScale) }]}>
+            <Text style={[styles.playerText, { fontSize: Math.round(fontSize.lg * layoutScale) }]}>
               You: <Text style={humanPlayer === 'X' ? styles.xColor : styles.oColor}>{humanPlayer}</Text>
             </Text>
-            <Text style={styles.playerText}>
+            <Text style={[styles.playerText, { fontSize: Math.round(fontSize.lg * layoutScale) }]}>
               Computer: <Text style={humanPlayer === 'X' ? styles.oColor : styles.xColor}>{humanPlayer === 'X' ? 'O' : 'X'}</Text>
             </Text>
           </View>
@@ -58,7 +64,7 @@ export default function GameScreen() {
           />
         </View>
 
-        <View style={styles.footer}>
+        <View style={[styles.footer, { marginTop: Math.round(spacing.lg * layoutScale) }]}>
           <Button
             title="New Game"
             onPress={handleNewGame}
@@ -84,30 +90,22 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     alignItems: 'center',
-    padding: spacing.lg,
   },
   header: {
     alignItems: 'center',
-    marginBottom: spacing.xl,
   },
   title: {
-    fontSize: fontSize.xxl + 16,
     fontFamily: fonts.chalk,
     color: colors.chalkWhite,
-    marginBottom: spacing.xs,
   },
   status: {
-    fontSize: fontSize.xl,
     fontFamily: fonts.chalk,
     color: colors.textLight,
-    marginBottom: spacing.sm,
   },
   playerInfo: {
     flexDirection: 'row',
-    gap: spacing.lg,
   },
   playerText: {
-    fontSize: fontSize.lg,
     fontFamily: fonts.chalk,
     color: colors.text,
   },
@@ -121,7 +119,5 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
   },
-  footer: {
-    marginTop: spacing.lg,
-  },
+  footer: {},
 });
