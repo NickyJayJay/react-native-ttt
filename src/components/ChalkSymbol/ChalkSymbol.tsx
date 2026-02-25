@@ -42,10 +42,10 @@ const getOPath = (size: number) => {
     C ${cx - r - wobble},${cy + r} ${cx - r},${cy - r + wobble} ${cx},${cy - r}`;
 };
 
-const X_PATH_LENGTH = 85;
-const O_PATH_LENGTH = 200;
-
 export function ChalkSymbol({ symbol, size = 64, animated = true }: ChalkSymbolProps) {
+  const xPathLength = size * (85 / 64);
+  const oPathLength = size * (200 / 64);
+
   const progress = useSharedValue(animated ? 0 : 1);
 
   useEffect(() => {
@@ -60,15 +60,15 @@ export function ChalkSymbol({ symbol, size = 64, animated = true }: ChalkSymbolP
 
   // All hooks must be called unconditionally
   const animatedPropsX1 = useAnimatedProps(() => ({
-    strokeDashoffset: X_PATH_LENGTH * (1 - progress.value),
+    strokeDashoffset: xPathLength * (1 - progress.value),
   }));
 
   const animatedPropsX2 = useAnimatedProps(() => ({
-    strokeDashoffset: X_PATH_LENGTH * (1 - Math.max(0, (progress.value - 0.3) / 0.7)),
+    strokeDashoffset: xPathLength * (1 - Math.max(0, (progress.value - 0.3) / 0.7)),
   }));
 
   const animatedPropsO = useAnimatedProps(() => ({
-    strokeDashoffset: O_PATH_LENGTH * (1 - progress.value),
+    strokeDashoffset: oPathLength * (1 - progress.value),
   }));
 
   const color = symbol === 'X' ? colors.xColor : colors.oColor;
@@ -85,7 +85,7 @@ export function ChalkSymbol({ symbol, size = 64, animated = true }: ChalkSymbolP
             stroke={color}
             strokeWidth={strokeWidth}
             strokeLinecap="round"
-            strokeDasharray={[X_PATH_LENGTH, X_PATH_LENGTH]}
+            strokeDasharray={[xPathLength, xPathLength]}
             animatedProps={animatedPropsX1}
             fill="none"
           />
@@ -94,7 +94,7 @@ export function ChalkSymbol({ symbol, size = 64, animated = true }: ChalkSymbolP
             stroke={color}
             strokeWidth={strokeWidth}
             strokeLinecap="round"
-            strokeDasharray={[X_PATH_LENGTH, X_PATH_LENGTH]}
+            strokeDasharray={[xPathLength, xPathLength]}
             animatedProps={animatedPropsX2}
             fill="none"
           />
@@ -113,7 +113,7 @@ export function ChalkSymbol({ symbol, size = 64, animated = true }: ChalkSymbolP
           stroke={color}
           strokeWidth={strokeWidth}
           strokeLinecap="round"
-          strokeDasharray={[O_PATH_LENGTH, O_PATH_LENGTH]}
+          strokeDasharray={[oPathLength, oPathLength]}
           animatedProps={animatedPropsO}
           fill="none"
         />

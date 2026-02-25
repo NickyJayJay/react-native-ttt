@@ -4,8 +4,14 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StyleSheet, View, Text } from 'react-native';
 import { useFonts, Schoolbell_400Regular } from '@expo-google-fonts/schoolbell';
 import { colors, fonts } from '../src/constants/theme';
+import * as ScreenOrientation from 'expo-screen-orientation';
+import { useEffect } from 'react';
 
 export default function RootLayout() {
+  useEffect(() => {
+    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
+  }, []);
+
   const [fontsLoaded] = useFonts({
     [fonts.chalk]: Schoolbell_400Regular,
   });

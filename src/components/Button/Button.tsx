@@ -7,6 +7,7 @@ import Animated, {
   withSequence,
 } from 'react-native-reanimated';
 import { colors, spacing, fontSize, borderRadius, fonts, springConfigs } from '../../constants/theme';
+import { useScale } from '../../hooks/useScale';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -20,6 +21,7 @@ interface ButtonProps {
 }
 
 export function Button({ title, onPress, variant = 'primary', disabled = false }: ButtonProps) {
+  const layoutScale = useScale();
   const scale = useSharedValue(1);
   const rotation = useSharedValue(0);
 
@@ -45,8 +47,18 @@ export function Button({ title, onPress, variant = 'primary', disabled = false }
     rotation.value = withSpring(0, springConfigs.bouncy);
   };
 
-  const buttonStyles: ViewStyle[] = [styles.button, styles[`${variant}Button`]];
-  const textStyles: TextStyle[] = [styles.text, styles[`${variant}Text`]];
+  const dynamicButton: ViewStyle = {
+    minWidth: Math.round(300 * layoutScale),
+    paddingVertical: Math.round(spacing.md * layoutScale),
+    paddingHorizontal: Math.round(spacing.xl * layoutScale),
+  };
+
+  const dynamicText: TextStyle = {
+    fontSize: Math.round((fontSize.lg + 2) * layoutScale),
+  };
+
+  const buttonStyles: ViewStyle[] = [styles.button, styles[`${variant}Button`], dynamicButton];
+  const textStyles: TextStyle[] = [styles.text, styles[`${variant}Text`], dynamicText];
 
   if (disabled) {
     buttonStyles.push(styles.disabledButton);
@@ -70,12 +82,9 @@ export function Button({ title, onPress, variant = 'primary', disabled = false }
 
 const styles = StyleSheet.create({
   button: {
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.xl,
     borderRadius: borderRadius.lg,
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: 300,
     borderWidth: 2,
     borderStyle: 'dashed',
   },
@@ -96,7 +105,6 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   text: {
-    fontSize: fontSize.lg + 2,
     fontFamily: fonts.chalk,
   },
   primaryText: {
