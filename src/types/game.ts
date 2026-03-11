@@ -14,8 +14,15 @@ export interface GameState {
   gameResult: GameResult;
   isGameOver: boolean;
   winner: Player | null;
+  gameHistory: GameHistory[];
 }
 
+export type GameHistory = {
+  winner: Player | null;
+  timeStamp: number;
+  gameResult: GameResult;
+};
+
 export type GameAction =
-  | { type: 'MAKE_MOVE'; index: number }
-  | { type: 'RESET_GAME'; humanGoesFirst: boolean; difficulty: Difficulty };
+  | { type: 'MAKE_MOVE'; index: number; }
+  | { type: 'RESET_GAME'; humanGoesFirst: boolean; difficulty: Difficulty; };

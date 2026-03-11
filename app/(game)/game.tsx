@@ -26,6 +26,12 @@ export default function GameScreen() {
     router.replace('/');
   };
 
+  const viewHistory = () => {
+    router.push({
+      pathname: '/history'
+    });
+  };
+
   const getStatusText = () => {
     if (isGameOver) {
       return 'Game Over';
@@ -52,6 +58,14 @@ export default function GameScreen() {
             </Text>
             <Text style={[styles.playerText, { fontSize: Math.round(fontSize.lg * layoutScale) }]}>
               Computer: <Text style={humanPlayer === 'X' ? styles.oColor : styles.xColor}>{humanPlayer === 'X' ? 'O' : 'X'}</Text>
+            </Text>
+          </View>
+          <View style={[{ marginTop: Math.round(spacing.lg * layoutScale) }]}>
+            <Text
+              onPress={viewHistory}
+              style={[styles.viewHistory, { fontSize: Math.round(fontSize.lg * layoutScale) }]}
+            >
+              View History
             </Text>
           </View>
         </View>
@@ -118,6 +132,10 @@ const styles = StyleSheet.create({
   boardContainer: {
     flex: 1,
     justifyContent: 'center',
+  },
+  viewHistory: {
+    color: colors.success,
+    fontFamily: fonts.chalk,
   },
   footer: {},
 });

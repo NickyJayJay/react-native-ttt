@@ -6,16 +6,17 @@ import {
   createEmptyBoard,
   isValidMove,
 } from '../utils/gameLogic';
-import type { GameState, GameAction, Player, GameResult, Board, Difficulty } from '../types/game';
+import type { GameState, GameAction, Player, GameResult, Board, Difficulty, GameHistory } from '../types/game';
 
 const COMPUTER_MOVE_DELAY = 500;
 
-function createInitialState(humanGoesFirst: boolean = true): GameState {
+function createInitialState(humanGoesFirst: boolean = true, history: GameHistory[] = []): GameState {
   const humanPlayer: Player = humanGoesFirst ? 'X' : 'O';
   const computerPlayer: Player = humanGoesFirst ? 'O' : 'X';
 
   return {
     board: createEmptyBoard(),
+    gameHistory: history,
     currentPlayer: 'X', // X always goes first
     humanPlayer,
     computerPlayer,
@@ -40,6 +41,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const isGameOver = winner !== null || boardFull;
 
       let gameResult: GameResult = null;
+      let history = [...state.gameHistory];
+
       if (winner === state.humanPlayer) {
         gameResult = 'win';
       } else if (winner === state.computerPlayer) {
@@ -48,8 +51,17 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         gameResult = 'tie';
       }
 
+      if (gameResult) {
+        history.push({
+          timeStamp: Date.now(),
+          gameResult,
+          winner
+        });
+      }
+
       return {
         ...state,
+        gameHistory: history,
         board: newBoard,
         currentPlayer: state.currentPlayer === 'X' ? 'O' : 'X',
         winner,
@@ -59,7 +71,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
 
     case 'RESET_GAME': {
-      return createInitialState(action.humanGoesFirst);
+      return createInitialState(action.humanGoesFirst, state.gameHistory);
     }
 
     default:
@@ -76,6 +88,7 @@ export interface UseGameReturn {
   isHumanTurn: boolean;
   makeMove: (index: number) => void;
   resetGame: (humanGoesFirst: boolean) => void;
+  gameHistory: GameHistory[];
 }
 
 export function useGame(initialHumanGoesFirst: boolean = true, difficulty: Difficulty = 'unbeatable'): UseGameReturn {
@@ -130,11 +143,7 @@ export function useGame(initialHumanGoesFirst: boolean = true, difficulty: Diffi
   const isHumanTurn = state.currentPlayer === state.humanPlayer && !state.isGameOver;
 
   return {
-    board: state.board,
-    currentPlayer: state.currentPlayer,
-    humanPlayer: state.humanPlayer,
-    isGameOver: state.isGameOver,
-    gameResult: state.gameResult,
+    ...state,
     isHumanTurn,
     makeMove,
     resetGame,
